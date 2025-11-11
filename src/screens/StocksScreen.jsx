@@ -410,7 +410,6 @@ function StockCard({ stock, holdings, onBuy, onSell, onBuyMax, onSellAll }) {
   );
 }
 
-/* ---------- main screen ---------- */
 export default function StocksScreen() {
   const insets = useSafeAreaInsets();
   const { stocks, portfolio, balance, buyStock, sellStock } = useGameStore();
@@ -470,17 +469,9 @@ export default function StocksScreen() {
     if (owned > 0) s.sellStock(stock.id, owned);
   };
 
-  const backgroundColors =
-    marketTrend === "up"
-      ? ["#0f172a", "#064e3b"]
-      : marketTrend === "down"
-      ? ["#0f172a", "#4c0519"]
-      : ["#0f172a", "#1e293b"];
-
   return (
     <GameBackground wealth={balance + totalValue}>
-      <LinearGradient
-        colors={backgroundColors}
+      <View
         style={{
           flex: 1,
           paddingTop: insets.top + 80,
@@ -532,7 +523,7 @@ export default function StocksScreen() {
           onConfirm={handleConfirm}
           balance={balance}
         />
-      </LinearGradient>
+      </View>
     </GameBackground>
   );
 }

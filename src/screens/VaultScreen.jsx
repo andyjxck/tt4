@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -23,13 +21,12 @@ import * as Haptics from "expo-haptics";
 import { useGameStore } from "../stores/gameStore";
 import GameBackground from "../components/GameBackground";
 
-/* ---------------- Deposit Section ---------------- */
 function VaultDepositSection() {
   const [depositAmount, setDepositAmount] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
   const { balance, vaultBalance, depositToVault } = useGameStore();
-
   const glow = useSharedValue(0);
+
   const num = parseInt(depositAmount.replace(/,/g, "")) || 0;
   const retain = Math.floor(num * 0.1);
   const MIN_DEPOSIT = 25000;
@@ -72,7 +69,6 @@ function VaultDepositSection() {
           shadowRadius: 20,
         }}
       >
-        {/* Header */}
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
           <LinearGradient
             colors={["#0f172a", "#1e3a8a"]}
@@ -96,7 +92,6 @@ function VaultDepositSection() {
           </View>
         </View>
 
-        {/* Input */}
         <Text style={{ color: "#fff", marginBottom: 8, fontWeight: "600" }}>
           Deposit Amount
         </Text>
@@ -121,12 +116,10 @@ function VaultDepositSection() {
           placeholderTextColor="rgba(255,255,255,0.3)"
         />
 
-        {/* Minimum Notice */}
         <Text style={{ color: "#f87171", fontSize: 13, marginBottom: 12 }}>
           Minimum deposit: ${MIN_DEPOSIT.toLocaleString()}
         </Text>
 
-        {/* Quick Buttons */}
         <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
           {[0.25, 0.5, 0.75, 1].map((p) => (
             <TouchableOpacity
@@ -159,7 +152,6 @@ function VaultDepositSection() {
           </Text>
         )}
 
-        {/* Deposit Button */}
         <TouchableOpacity
           onPress={handleDeposit}
           disabled={!canDeposit || isAnimating}
@@ -189,7 +181,6 @@ function VaultDepositSection() {
   );
 }
 
-/* ---------------- Reset Modal ---------------- */
 function ResetModal({ visible, onClose, onConfirm, vaultBonus }) {
   const glow = useSharedValue(0);
   const glowStyle = useAnimatedStyle(() => ({
@@ -230,49 +221,18 @@ function ResetModal({ visible, onClose, onConfirm, vaultBonus }) {
         >
           <View style={{ alignItems: "center", marginBottom: 24 }}>
             <Ionicons name="warning" size={48} color="#ef4444" />
-            <Text
-              style={{
-                color: "#fff",
-                fontSize: 26,
-                fontWeight: "800",
-                textAlign: "center",
-                marginTop: 12,
-              }}
-            >
+            <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 12 }}>
               Reset Empire?
             </Text>
           </View>
-          <Text
-            style={{
-              color: "rgba(255,255,255,0.7)",
-              textAlign: "center",
-              marginBottom: 24,
-              lineHeight: 22,
-            }}
-          >
-            You’ll lose all progress but keep 10% of your vault as a starting
-            bonus next run.
+          <Text style={{ color: "rgba(255,255,255,0.7)", textAlign: "center", marginBottom: 24 }}>
+            You’ll lose all progress but keep 10% of your vault as a starting bonus next run.
           </Text>
-          <View
-            style={{
-              backgroundColor: "rgba(16,185,129,0.1)",
-              padding: 14,
-              borderRadius: 10,
-              marginBottom: 24,
-            }}
-          >
-            <Text
-              style={{
-                textAlign: "center",
-                color: "#10b981",
-                fontWeight: "700",
-                fontSize: 18,
-              }}
-            >
+          <View style={{ backgroundColor: "rgba(16,185,129,0.1)", padding: 14, borderRadius: 10, marginBottom: 24 }}>
+            <Text style={{ textAlign: "center", color: "#10b981", fontWeight: "700", fontSize: 18 }}>
               Bonus: ${vaultBonus.toLocaleString()}
             </Text>
           </View>
-
           <View style={{ flexDirection: "row", gap: 10 }}>
             <TouchableOpacity
               onPress={onClose}
@@ -299,9 +259,7 @@ function ResetModal({ visible, onClose, onConfirm, vaultBonus }) {
                   alignItems: "center",
                 }}
               >
-                <Text style={{ color: "#ef4444", fontWeight: "700" }}>
-                  Confirm Reset
-                </Text>
+                <Text style={{ color: "#ef4444", fontWeight: "700" }}>Confirm Reset</Text>
               </TouchableOpacity>
             </Animated.View>
           </View>
@@ -311,10 +269,9 @@ function ResetModal({ visible, onClose, onConfirm, vaultBonus }) {
   );
 }
 
-/* ---------------- Vault Screen ---------------- */
 export default function VaultScreen() {
   const insets = useSafeAreaInsets();
-  const { vaultBalance, resetCount, resetGame, saveGame, loadGame } = useGameStore();
+  const { vaultBalance, resetCount, resetGame, saveGame, loadGame, addVaultInterest } = useGameStore();
   const [visible, setVisible] = useState(false);
   const vaultBonus = Math.floor(vaultBalance * 0.1);
 
@@ -323,12 +280,9 @@ export default function VaultScreen() {
     opacity: glow.value,
   }));
 
-  // 🟢 Passive interest every 60s (+1%)
   useEffect(() => {
     const interval = setInterval(() => {
-      useGameStore.setState((state) => ({
-        vaultBalance: state.vaultBalance * 1.01,
-      }));
+      addVaultInterest();
       saveGame();
       glow.value = withSequence(withTiming(1), withTiming(0, { duration: 2000 }));
     }, 60000);
@@ -355,16 +309,7 @@ export default function VaultScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
       >
         <Animated.View style={[{ marginBottom: 20 }, glowStyle]}>
-          <Text
-            style={{
-              fontSize: 36,
-              fontWeight: "800",
-              color: "#fff",
-              marginBottom: 6,
-              textShadowColor: "rgba(255,255,255,0.3)",
-              textShadowRadius: 4,
-            }}
-          >
+          <Text style={{ fontSize: 36, fontWeight: "800", color: "#fff", marginBottom: 6 }}>
             The Vault
           </Text>
           <Text style={{ color: "rgba(255,255,255,0.7)" }}>
@@ -372,7 +317,6 @@ export default function VaultScreen() {
           </Text>
         </Animated.View>
 
-        {/* Vault Summary */}
         <LinearGradient
           colors={["#1f2937", "#0f172a"]}
           style={{

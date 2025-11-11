@@ -8,6 +8,7 @@ import UpgradesScreen from "../screens/UpgradesScreen";
 import StocksScreen from "../screens/StocksScreen";
 import VaultScreen from "../screens/VaultScreen";
 import BusinessScreen from "../screens/BusinessScreen";
+import OfflineEarningsModal from "../components/OEarnings";
 
 /**
  * Main game container for Tap Tap 3: Stock Tycoon
@@ -20,6 +21,7 @@ export default function Game() {
     loadGame,
     processAutoIncome,
     updateStockPrices,
+    showOfflineModal,
   } = useGameStore();
 
   /** 🔄 Load saved progress when app starts */
@@ -27,19 +29,23 @@ export default function Game() {
     loadGame();
   }, [loadGame]);
 
-  /** 💵 Passive income loop */
-  useEffect(() => {
-    const autoTimer = setInterval(() => {
-      processAutoIncome();
-    }, 1000); // every second
-    return () => clearInterval(autoTimer);
-  }, [processAutoIncome]);
+  /** 💵 Passive income loop (stable, single timer) */
+useEffect(() => {
+  const tick = () => {
+    // always read the latest value directly from the store
+    const { processAutoIncome } = require("../stores/gameStore");
+    processAutoIncome.getState().processAutoIncome();
+  };
+
+  const autoTimer = setInterval(tick, 1000);
+  return () => clearInterval(autoTimer);
+}, []); // ← no dependencies
 
   /** 📈 Stock market fluctuations */
   useEffect(() => {
     const stockTimer = setInterval(() => {
       updateStockPrices();
-    }, 4000); // every 4 seconds
+    }, 4000);
     return () => clearInterval(stockTimer);
   }, [updateStockPrices]);
 
@@ -65,6 +71,7 @@ export default function Game() {
       <StatusBar style="light" />
       {renderCurrentScreen()}
       <GameNavigation />
+      {showOfflineModal && <OfflineEarningsModal />}
     </GameBackground>
   );
 }

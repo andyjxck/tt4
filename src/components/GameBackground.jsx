@@ -1,105 +1,75 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { View, Dimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withRepeat,
-  interpolateColor,
-} from "react-native-reanimated";
 
 const { width: w, height: h } = Dimensions.get("window");
 
-export default function GameBackground({ children, wealth = 0, flash = false }) {
-  const hue = useSharedValue(0);
-  const wealthVal = useSharedValue(wealth);
-  const flashOpacity = useSharedValue(0);
-
-  // continuous slow hue motion
-  useEffect(() => {
-    hue.value = withRepeat(withTiming(1, { duration: 25000 }), -1, false);
-  }, []);
-
-  // smooth wealth tone
-  useEffect(() => {
-    wealthVal.value = withTiming(wealth, { duration: 1000 });
-  }, [wealth]);
-
-  // flash for criticals
-  useEffect(() => {
-    if (flash) flashOpacity.value = withTiming(0.5, { duration: 60 }, () =>
-      (flashOpacity.value = withTiming(0, { duration: 400 }))
-    );
-  }, [flash]);
-
-  const bgStyle = useAnimatedStyle(() => {
-    const base = interpolateColor(
-      wealthVal.value,
-      [0, 100000, 1000000, 5000000, 20000000],
-      ["#020617", "#1e3a8a", "#0f766e", "#16a34a", "#facc15"]
-    );
-    const pulse = 0.6 + Math.sin(hue.value * Math.PI * 2) * 0.4;
-    return { backgroundColor: base, opacity: 1 };
-  });
-
-  const flashStyle = useAnimatedStyle(() => ({
-    opacity: flashOpacity.value,
-    backgroundColor: "white",
-  }));
-
+export default function GameBackground({ children }) {
   return (
-    <Animated.View style={[{ flex: 1, overflow: "hidden" }, bgStyle]}>
-      {/* main animated gradient */}
+    <View style={{ flex: 1, backgroundColor: "#0f172a" }}>
+      {/* Background sky gradient */}
       <LinearGradient
-        colors={["#0f172a", "#1e3a8a", "#0ea5e9"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={["#0f172a", "#1e293b", "#1e3a8a"]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
         style={{
           position: "absolute",
-          width: "120%",
-          height: "120%",
-          transform: [{ rotate: "25deg" }],
+          width: w,
+          height: h,
         }}
       />
 
-      {/* ambient glow */}
+      {/* Sun - dark pastel peach */}
       <View
         style={{
           position: "absolute",
-          top: h * 0.2,
-          left: -w * 0.2,
-          width: w * 0.8,
-          height: w * 0.8,
-          borderRadius: w * 0.4,
-          backgroundColor: "rgba(59,130,246,0.15)",
+          top: h * 0.1,
+          left: w * 0.3,
+          width: 100,
+          height: 100,
+          borderRadius: 50,
+          backgroundColor: "#fcd34d", // muted golden-peach
+          opacity: 0.1,
+        }}
+      />
+
+      {/* Cloud-like fog blobs */}
+      <View
+        style={{
+          position: "absolute",
+          top: h * 0.25,
+          left: -w * 0.15,
+          width: w * 0.6,
+          height: 120,
+          borderRadius: 60,
+          backgroundColor: "rgba(255, 255, 255, 0.04)",
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          top: h * 0.4,
+          right: -w * 0.2,
+          width: w * 0.7,
+          height: 140,
+          borderRadius: 70,
+          backgroundColor: "rgba(255, 255, 255, 0.03)",
         }}
       />
       <View
         style={{
           position: "absolute",
           bottom: h * 0.1,
-          right: -w * 0.2,
-          width: w * 0.8,
-          height: w * 0.8,
-          borderRadius: w * 0.4,
-          backgroundColor: "rgba(34,197,94,0.12)",
+          left: w * 0.1,
+          width: w * 0.6,
+          height: 100,
+          borderRadius: 50,
+          backgroundColor: "rgba(255, 255, 255, 0.035)",
         }}
       />
 
-      {/* flash overlay */}
-      <Animated.View
-        style={[
-          {
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-          },
-          flashStyle,
-        ]}
-      />
-
+      {/* Children layer */}
       <View style={{ flex: 1 }}>{children}</View>
-    </Animated.View>
+    </View>
   );
 }
