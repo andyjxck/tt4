@@ -1,0 +1,88 @@
+{
+  "expo": {
+    "name": "Tap Tap Three",
+    "slug": "taptapthree",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+
+    // ✅ Fix deep link crash — add scheme + proper router origin
+    "scheme": "taptapthree",
+    "router": {
+      "origin": "*"
+    },
+
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.andysocial.taptapthree",
+      "buildNumber": "2",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+
+    "android": {
+      // ✅ Corrected package ID
+      "package": "com.andysocial.taptapthree",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      // ✅ Optional: background audio stays working
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      // ✅ Adds link handling for taptapthree:// links
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [{ "scheme": "taptapthree" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+
+    "plugins": [
+      [
+        "expo-router",
+        { "sitemap": false }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "expo-video"
+    ],
+
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png"
+    },
+
+    "experiments": {
+      "typedRoutes": true
+    },
+
+    // ✅ Remove invalid "extra.router.origin": this conflicts with real router config
+    "extra": {},
+
+    "runtimeVersion": "1.0.0"
+  }
+}
